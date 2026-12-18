@@ -91,8 +91,10 @@ an unused file, which the next start removes, and never a record without its fil
 `modules/field-location` is a TurboModule of the app itself:
 
 - **Android:** `LocationManager.getCurrentLocation` (Android 11 and later) or a single update, from the fused,
-  GPS or network provider, with a timeout and a recent last-known position as the fallback. The permission request
-  is React Native's `PermissionsAndroid`.
+  GPS or network provider, with a timeout and a recent last-known position as the fallback. On Android 12 and later
+  the request asks for high accuracy when the precise permission is granted, so that the fused provider uses
+  satellites and not only Wi-Fi and cell towers, which a site often lacks. The permission request is React Native's
+  `PermissionsAndroid`.
 - **iOS:** `CLLocationManager` with `requestWhenInUseAuthorization` and `requestLocation`.
 
 It reads one position when the user asks for one, and nothing else.

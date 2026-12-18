@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -21,6 +22,7 @@ import com.facebook.react.module.annotations.ReactModule;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 /**
  * One foreground location fix on request, with the platform's LocationManager (no Google Play services). The app
@@ -158,17 +160,25 @@ public class FieldLocationModule extends NativeFieldLocationSpec {
 
         mainHandler.post(() -> {
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    manager.getCurrentLocation(provider, cancel, getReactApplicationContext().getMainExecutor(),
-                        location -> {
-                            if (!done.compareAndSet(false, true)) return;
-                            mainHandler.removeCallbacks(timeout);
-                            if (location != null) {
-                                promise.resolve(toMap(location));
-                            } else {
-                                promise.reject("unavailable", "The device could not determine its location.");
-                            }
-                        });
+                Consumer<Location> onLocation = location -> {
+                    if (!done.compareAndSet(false, true)) return;
+                    mainHandler.removeCallbacks(timeout);
+                    if (location != null) {
+                        promise.resolve(toMap(location));
+                    } else {
+                        promise.reject("unavailable", "The device could not determine its location.");
+                    }
+                };
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    // Ask for high accuracy with the precise permission: the default (balanced) request of the fused
+                    // provider may use only Wi-Fi and cell towers, which are often missing on a site.
+                    LocationRequest request = new LocationRequest.Builder(0)
+                        .setQuality(fine ? LocationRequest.QUALITY_HIGH_ACCURACY : LocationRequest.QUALITY_BALANCED_POWER_ACCURACY)
+                        .setDurationMillis((long) Math.max(1000, timeoutMs))
+                        .build();
+                    manager.getCurrentLocation(provider, request, cancel, getReactApplicationContext().getMainExecutor(), onLocation);
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    manager.getCurrentLocation(provider, cancel, getReactApplicationContext().getMainExecutor(), onLocation);
                 } else {
                     legacyListener[0] = new LocationListener() {
                         @Override
