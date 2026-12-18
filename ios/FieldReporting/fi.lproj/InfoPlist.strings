@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Kenttäraportointi";
+"NSCameraUsageDescription" = "Kenttäraportointi käyttää kameraa vain, kun otat kuvan raporttiin.";
+"NSLocationWhenInUseUsageDescription" = "Kenttäraportointi lukee sijaintisi vain, kun napautat raportissa Lisää nykyinen sijainti, ja tallentaa sen raportin mukana tälle laitteelle.";
+"NSPhotoLibraryUsageDescription" = "Kenttäraportointi kopioi valitsemasi kuvat raporttiin. Se ei lue muita kuvia.";

@@ -1,0 +1,81 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+react {
+    autolinkLibrariesWithApp()
+}
+
+/**
+ * The release build is minified with R8. The rules of React Native and the libraries come with their packages;
+ * proguard-rules.pro holds the few the app needs itself.
+ */
+def enableProguardInReleaseBuilds = true
+
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+
+// A release build is signed with the project key when FIELD_REPORTING_KEYSTORE (path), FIELD_REPORTING_KEYSTORE_PASSWORD,
+// FIELD_REPORTING_KEY_ALIAS and FIELD_REPORTING_KEY_PASSWORD are set (the release workflow sets them from repository
+// secrets). Without them it is signed with the Android SDK's debug key, which is good for testing only.
+def releaseKeystore = System.getenv("FIELD_REPORTING_KEYSTORE")
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "fi.jspit.fieldreporting"
+    defaultConfig {
+        applicationId "fi.jspit.fieldreporting"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 100
+        versionName "0.1.0"
+    }
+
+    signingConfigs {
+        if (releaseKeystore) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("FIELD_REPORTING_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("FIELD_REPORTING_KEY_ALIAS")
+                keyPassword System.getenv("FIELD_REPORTING_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig releaseKeystore ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    // Only the languages the app is translated into, so that the system does not show the app in a language its own
+    // texts do not have.
+    androidResources {
+        localeFilters += ["en", "fi"]
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
