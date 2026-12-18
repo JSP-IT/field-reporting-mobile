@@ -5,8 +5,8 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
-    "ios": "react-native run-ios",
+    "android": "react-native run-android --port 3314",
+    "ios": "react-native run-ios --port 3314",
     "start": "react-native start --port 3314",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests",

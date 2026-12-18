@@ -1,0 +1,140 @@
+name: Release
+
+# Runs only when a maintainer pushes a version tag (vX.Y.Z). Nothing is published from branches or PRs, and nothing
+# is uploaded to Google Play or the App Store.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+      - name: Install the Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358" > /dev/null
+      - name: Check the tag matches the version
+        run: |
+          version=$(cat VERSION)
+          test "${GITHUB_REF_NAME}" = "v$version" || { echo "::error::Tag ${GITHUB_REF_NAME} does not match version $version"; exit 1; }
+          grep -q "versionName \"$version\"" android/app/build.gradle
+          test "$(node -p "require('./package.json').version")" = "$version"
+          test -f ".github/release-notes-v$version.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test -- --ci
+          npm run licenses
+      # The signing key is kept in the same repository secrets as Stock Counter's: STOCK_COUNTER_KEYSTORE_BASE64 and
+      # its passwords and alias. With them the APK is signed with the project key, so later versions install as
+      # updates. Without them a throwaway key made for this run signs a test APK.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STOCK_COUNTER_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.STOCK_COUNTER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STOCK_COUNTER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.STOCK_COUNTER_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.jks"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            {
+              echo "FIELD_REPORTING_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "FIELD_REPORTING_KEY_ALIAS=$KEY_ALIAS"
+              echo "FIELD_REPORTING_KEY_PASSWORD=$KEY_PASSWORD"
+              echo "APK_NAME=field-reporting-$VERSION.apk"
+              echo "SIGNED_WITH=project"
+            } >> "$GITHUB_ENV"
+          else
+            password=$(openssl rand -hex 24)
+            echo "::add-mask::$password"
+            keytool -genkeypair -keystore "$keystore" -storetype PKCS12 -storepass "$password" -keypass "$password" \
+              -alias test -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Field Reporting test build" > /dev/null
+            {
+              echo "FIELD_REPORTING_KEYSTORE_PASSWORD=$password"
+              echo "FIELD_REPORTING_KEY_ALIAS=test"
+              echo "FIELD_REPORTING_KEY_PASSWORD=$password"
+              echo "APK_NAME=field-reporting-$VERSION-test-signed.apk"
+              echo "SIGNED_WITH=test"
+            } >> "$GITHUB_ENV"
+          fi
+          echo "FIELD_REPORTING_KEYSTORE=$keystore" >> "$GITHUB_ENV"
+      - name: Build the release APK
+        run: ./android/gradlew -p android assembleRelease --console=plain
+      - name: Licences of the Android libraries in the app
+        run: node scripts/check-android-licenses.mjs
+      - name: Verify the signature and collect the files
+        run: |
+          apksigner="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          mkdir dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/$APK_NAME"
+          "$apksigner" verify --verbose "dist/$APK_NAME"
+          "$apksigner" verify --print-certs "dist/$APK_NAME" | tee dist/certificate.txt
+          rm -f "$FIELD_REPORTING_KEYSTORE"
+          cd dist
+          sha256sum "$APK_NAME" > SHA256SUMS
+          cat SHA256SUMS
+      - name: Release notes
+        run: |
+          cp ".github/release-notes-${GITHUB_REF_NAME}.md" notes.md
+          digest=$(sed -nE 's/.*certificate SHA-256 digest: ([0-9a-f]+).*/\1/p' dist/certificate.txt | head -n 1)
+          {
+            echo
+            echo "## Signing"
+            echo
+            if [ "$SIGNED_WITH" = test ]; then
+              echo "This APK is signed with a test key made for this build only, so it installs on any phone but a later version cannot be installed over it: export your data first (Settings, Export all data), uninstall, then install the new version. Certificate SHA-256: \`$digest\`"
+            else
+              echo "Signed with the project key. Certificate SHA-256: \`$digest\`"
+            fi
+          } >> notes.md
+          rm dist/certificate.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*
+            notes.md
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "${GITHUB_REF_NAME}" \
+            --notes-file notes.md \
+            --verify-tag
