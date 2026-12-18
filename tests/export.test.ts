@@ -176,6 +176,17 @@ describe('export document', () => {
     expect(doc.counts).toEqual({ sites: 1, templates: 1, reports: 1, photos: 3 });
   });
 
+  it('includes an example site that one of the user\'s own reports uses, so that references resolve', async () => {
+    env = await makeEnv();
+    const exampleSite = await env.repo.createSite({ ...emptySite(), name: 'Example site' }, { example: true });
+    const template = await env.repo.createTemplate(allFieldsTemplate(), { example: true });
+    await env.repo.createReport({ templateId: template.id, siteId: exampleSite.id, title: 'Mine' });
+    const doc = await env.exporter.buildDocument(await env.repo.exportSnapshot({ includeExamples: false }), 'all');
+    expect(doc.counts).toEqual({ sites: 1, templates: 1, reports: 1, photos: 0 });
+    expect(doc.data.sites[0].example).toBe(true);
+    expect(() => parseExportDocument(JSON.stringify(doc))).not.toThrow();
+  });
+
   it('refuses an export with nothing in it', async () => {
     env = await makeEnv();
     await expect(env.exporter.allArchive(translator('en'))).rejects.toBeInstanceOf(ExportError);

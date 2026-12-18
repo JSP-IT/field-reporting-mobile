@@ -868,15 +868,19 @@ export class Repository {
       reports = reports.filter(r => wanted.has(r.id));
     }
     const reportIds = new Set(reports.map(r => r.id));
-    let sites = (await this.db.execute(`SELECT * FROM sites${ex} ORDER BY id`)).rows.map(r => this.siteFromRow(r));
+    // An example site or template that one of the user's own reports uses is exported with it, so that every
+    // reference in the export resolves.
+    const usedSites = new Set(reports.map(r => r.siteId));
+    const usedTemplates = new Set(reports.map(r => r.templateId));
+    let sites = (await this.db.execute('SELECT * FROM sites ORDER BY id')).rows
+      .map(r => this.siteFromRow(r))
+      .filter(s => opts.includeExamples || !s.example || usedSites.has(s.id));
     let templates = (await this.listTemplates({ includeArchived: true })).filter(
-      t => opts.includeExamples || !t.example,
+      t => opts.includeExamples || !t.example || usedTemplates.has(t.id),
     );
     if (opts.reportIds) {
-      const siteIds = new Set(reports.map(r => r.siteId));
-      const templateIds = new Set(reports.map(r => r.templateId));
-      sites = sites.filter(s => siteIds.has(s.id));
-      templates = templates.filter(t => templateIds.has(t.id));
+      sites = sites.filter(s => usedSites.has(s.id));
+      templates = templates.filter(t => usedTemplates.has(t.id));
     }
     templates.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const withVersions = [];
