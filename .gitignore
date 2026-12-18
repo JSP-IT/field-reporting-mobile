@@ -1,0 +1,61 @@
+# Every rule below is anchored or specific on purpose: Windows checkouts ignore case, so a bare rule such as
+# "data/" would also hide a source folder named "Data". Check `git status --ignored` after changing this file.
+
+# macOS
+.DS_Store
+
+# Xcode
+/ios/build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+**/.xcode.env.local
+/ios/Pods/
+/vendor/bundle/
+
+# Android and Gradle
+/android/build/
+/android/app/build/
+/modules/*/android/build/
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+*.iml
+*.hprof
+.idea/
+
+# Signing keys and secrets: never committed. Debug builds use the Android SDK's own debug key.
+*.keystore
+*.jks
+*.p12
+signing.properties
+.env
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Bundles built for a release
+*.jsbundle
+/android/app/src/main/assets/index.android.bundle
+
+# Metro
+.metro-health-check*
+
+# Test and release output
+/coverage/
+/dist/
