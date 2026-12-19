@@ -86,7 +86,7 @@ export const NPM_PACKAGES: { name: string; version: string; license: string; url
   },
   {
     name: 'react',
-    version: '19.3.0',
+    version: '19.3.1',
     license: 'MIT',
     url: 'https://github.com/react/react'
   },

@@ -21,6 +21,12 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-test-renderer"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The React Native toolchain still uses Babel 7, and the project's .eslintrc.js (the React Native template's
+      # config) does not work with ESLint 10: move these majors together with a React Native upgrade.
+      - dependency-name: "@babel/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: gradle
     directory: /android
     schedule:
