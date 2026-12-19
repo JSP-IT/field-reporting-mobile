@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Field Reporting";
+"NSCameraUsageDescription" = "Field Reporting uses the camera only when you take a photo for a report.";
+"NSLocationWhenInUseUsageDescription" = "Field Reporting reads your location only when you tap Add current location on a report, and stores it with that report on this device.";
+"NSPhotoLibraryUsageDescription" = "Field Reporting copies the photos you choose into a report. It does not read other photos.";

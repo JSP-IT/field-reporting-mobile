@@ -1,0 +1,3 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app declares the location permissions itself; this module asks for nothing. -->
+</manifest>

@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JSP-IT/field-reporting-mobile/blob/main/docs/export-format.schema.json",
+  "title": "Field Reporting export, format version 1",
+  "description": "export.json inside a Field Reporting ZIP export. A profile of the JSP-IT interoperability standard 1.0.0 export envelope. Readers ignore fields they do not know and refuse a formatVersion newer than they understand. See docs/export-format.md.",
+  "type": "object",
+  "required": ["format", "formatVersion", "app", "appVersion", "exportedAt", "exportId", "installationId", "scope", "notice", "data", "counts"],
+  "properties": {
+    "format": { "const": "field-reporting-mobile-export" },
+    "formatVersion": { "const": 1 },
+    "app": { "const": "field-reporting-mobile" },
+    "appVersion": { "type": "string", "minLength": 1, "maxLength": 50 },
+    "exportedAt": { "$ref": "#/$defs/utcTimestamp" },
+    "exportId": { "$ref": "#/$defs/uuid" },
+    "installationId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$" },
+    "scope": { "enum": ["all", "reports"] },
+    "notice": { "type": "string", "minLength": 1 },
+    "data": {
+      "type": "object",
+      "required": ["sites", "templates", "reports"],
+      "properties": {
+        "sites": { "type": "array", "items": { "$ref": "#/$defs/site" } },
+        "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } },
+        "reports": { "type": "array", "items": { "$ref": "#/$defs/report" } }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": ["sites", "templates", "reports", "photos"],
+      "properties": {
+        "sites": { "type": "integer", "minimum": 0 },
+        "templates": { "type": "integer", "minimum": 0 },
+        "reports": { "type": "integer", "minimum": 0 },
+        "photos": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "resourceId": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,80}$" },
+    "uuid": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "utcTimestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+    },
+    "localTimestamp": {
+      "description": "RFC 3339 local time of the device with its UTC offset, for example 2026-12-18T14:05:00+02:00.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "decimalString": { "type": "string", "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$" },
+    "site": {
+      "type": "object",
+      "required": ["id", "name", "customer", "address", "contactName", "contactPhone", "notes", "version", "createdAt", "updatedAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string", "minLength": 1 },
+        "customer": { "type": "string" },
+        "address": { "type": "string" },
+        "contactName": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "notes": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 },
+        "createdAt": { "$ref": "#/$defs/localTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/localTimestamp" },
+        "example": { "const": true }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": ["id", "label", "tone"],
+      "properties": {
+        "id": { "$ref": "#/$defs/resourceId" },
+        "label": { "type": "string", "minLength": 1 },
+        "tone": { "enum": ["ok", "attention", "fault", "neutral"] }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["id", "type", "label", "required"],
+      "properties": {
+        "id": { "$ref": "#/$defs/resourceId" },
+        "type": { "enum": ["text", "multiline", "choice", "checkbox", "number", "photos"] },
+        "label": { "type": "string", "minLength": 1 },
+        "required": { "type": "boolean" },
+        "help": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "choice" } } },
+          "then": {
+            "required": ["options"],
+            "properties": { "options": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/option" } } }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "number" } } },
+          "then": {
+            "required": ["decimals"],
+            "properties": {
+              "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+              "unit": { "type": "string" },
+              "min": { "$ref": "#/$defs/decimalString" },
+              "max": { "$ref": "#/$defs/decimalString" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "photos" } } },
+          "then": {
+            "required": ["maxPhotos"],
+            "properties": { "maxPhotos": { "type": "integer", "minimum": 1, "maximum": 30 } }
+          }
+        }
+      ]
+    },
+    "template": {
+      "type": "object",
+      "required": ["id", "currentVersion", "archived", "createdAt", "updatedAt", "versions"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "currentVersion": { "type": "integer", "minimum": 1 },
+        "archived": { "type": "boolean" },
+        "createdAt": { "$ref": "#/$defs/localTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/localTimestamp" },
+        "example": { "const": true },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["version", "name", "description", "fields", "createdAt"],
+            "properties": {
+              "version": { "type": "integer", "minimum": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "fields": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/field" } },
+              "createdAt": { "$ref": "#/$defs/localTimestamp" }
+            }
+          }
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "required": ["id", "attachedTo", "position", "file", "mediaType", "width", "height", "byteSize", "sha256", "caption", "source", "createdAt"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "attachedTo": {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": { "kind": { "enum": ["field", "observation"] }, "id": { "$ref": "#/$defs/resourceId" } }
+        },
+        "position": { "type": "integer", "minimum": 0 },
+        "file": { "type": "string", "pattern": "^photos/[A-Za-z0-9_.:-]+\\.jpg$" },
+        "mediaType": { "const": "image/jpeg" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "byteSize": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "caption": { "type": "string" },
+        "source": { "enum": ["camera", "library", "example"] },
+        "createdAt": { "$ref": "#/$defs/localTimestamp" }
+      }
+    },
+    "report": {
+      "type": "object",
+      "required": ["id", "siteId", "templateId", "templateVersion", "title", "status", "values", "observations", "location", "timeZone", "createdAt", "updatedAt", "completedAt", "version", "duplicatedFrom", "photos"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "siteId": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+        "templateId": { "$ref": "#/$defs/uuid" },
+        "templateVersion": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["draft", "completed"] },
+        "values": {
+          "description": "Answers by field id: text, the option id of a choice, true or false for a checkbox, a decimal string for a number. Photo fields have no value; their photos are in photos.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-Za-z0-9_.:-]{1,80}$" },
+          "additionalProperties": { "anyOf": [{ "type": "string" }, { "type": "boolean" }] }
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "status", "createdAt", "photoIds"],
+            "properties": {
+              "id": { "$ref": "#/$defs/resourceId" },
+              "text": { "type": "string" },
+              "status": { "enum": ["ok", "attention", "fault", "info"] },
+              "createdAt": { "$ref": "#/$defs/localTimestamp" },
+              "photoIds": { "type": "array", "items": { "$ref": "#/$defs/uuid" } }
+            }
+          }
+        },
+        "location": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["latitude", "longitude", "accuracyM", "capturedAt"],
+              "properties": {
+                "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+                "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+                "accuracyM": { "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }] },
+                "capturedAt": { "$ref": "#/$defs/localTimestamp" }
+              }
+            }
+          ]
+        },
+        "timeZone": { "type": "string", "minLength": 1 },
+        "createdAt": { "$ref": "#/$defs/localTimestamp" },
+        "updatedAt": { "$ref": "#/$defs/localTimestamp" },
+        "completedAt": { "oneOf": [{ "$ref": "#/$defs/localTimestamp" }, { "type": "null" }] },
+        "version": { "type": "integer", "minimum": 1 },
+        "duplicatedFrom": { "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }] },
+        "example": { "const": true },
+        "photos": { "type": "array", "items": { "$ref": "#/$defs/photo" } }
+      }
+    }
+  }
+}

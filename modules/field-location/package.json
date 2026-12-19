@@ -1,0 +1,32 @@
+{
+  "name": "field-reporting-location",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One foreground location fix on request, with Android's own location services and iOS Core Location. Part of Field Reporting.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src",
+    "android",
+    "ios",
+    "*.podspec"
+  ],
+  "peerDependencies": {
+    "react-native": "*"
+  },
+  "codegenConfig": {
+    "name": "FieldLocationSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "fi.jspit.fieldreporting.location"
+    },
+    "ios": {
+      "modulesProvider": {
+        "FieldLocation": "FieldLocation"
+      }
+    }
+  }
+}
