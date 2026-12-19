@@ -125,7 +125,7 @@ function content(fi: boolean) {
         { text: fi ? 'Pohjoispuolen kattokaivo on tukossa lehdistä.' : 'The roof drain on the north side is blocked by leaves.', status: 'fault', photo: 'roofDrain' },
         { text: fi ? 'Julkisivun saumat ehjät.' : 'Facade joints intact.', status: 'ok' },
       ],
-      fieldPhotos: [],
+      fieldPhotos: ['facade'],
       location: { latitude: 61.4978, longitude: 23.761, accuracyM: 8 },
     },
     {
@@ -140,7 +140,7 @@ function content(fi: boolean) {
         { text: fi ? 'B-portaan sammuttimen tarkastusmerkintä vanhentunut 11/2026.' : 'Extinguisher in staircase B: inspection tag expired 11/2026.', status: 'attention', photo: 'extinguisher' },
         { text: fi ? 'Turvavalaistus toimii kaikissa kerroksissa.' : 'Emergency lighting works on all floors.', status: 'ok' },
       ],
-      fieldPhotos: [],
+      fieldPhotos: ['exitSign'],
       location: { latitude: 61.4979, longitude: 23.7608, accuracyM: 12 },
     },
     {

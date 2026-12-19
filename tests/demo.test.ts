@@ -21,8 +21,25 @@ describe('example data', () => {
   it('has generated sample images that are real JPEGs', () => {
     expect(Object.keys(SAMPLE_IMAGES).length).toBeGreaterThanOrEqual(4);
     for (const b64 of Object.values(SAMPLE_IMAGES)) {
-      expect(jpegInfo(fromBase64(b64))).not.toBeNull();
+      const bytes = fromBase64(b64);
+      expect(jpegInfo(bytes)).not.toBeNull();
+      // No EXIF (APP1) segment, so no camera data or GPS position.
+      expect(Buffer.from(bytes).includes(Buffer.from([0xff, 0xe1]))).toBe(false);
     }
+  });
+
+  it.each(['en', 'fi'] as const)('puts photos in the photo fields of several reports (%s)', async lang => {
+    env = await makeEnv();
+    await loadExampleData(env.service, lang, now, setClock());
+    const withFieldPhotos = [];
+    for (const r of await env.repo.searchReports()) {
+      const photos = await env.repo.listPhotos(r.id);
+      if (photos.some(p => p.owner.kind === 'field')) {
+        withFieldPhotos.push(r);
+      }
+    }
+    expect(withFieldPhotos.length).toBeGreaterThanOrEqual(3);
+    expect(withFieldPhotos.filter(r => r.status === 'completed').length).toBeGreaterThanOrEqual(2);
   });
 
   it('loads sites, templates, drafts and completed reports with photos in Finnish', async () => {

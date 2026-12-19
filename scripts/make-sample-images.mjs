@@ -175,12 +175,63 @@ function pressureGauge() {
   return c;
 }
 
+function exitSign() {
+  const c = canvas();
+  c.gradient(0, 0, W, H, [222, 220, 212], [196, 194, 186], 8);
+  c.rect(0, 520, W, 80, [128, 118, 106]);
+  // Door with frame, handle and push bar.
+  c.rect(250, 190, 300, 340, [92, 96, 102]);
+  c.rect(266, 206, 268, 324, [176, 182, 188]);
+  c.rect(290, 360, 220, 18, [60, 62, 66]);
+  c.rect(500, 330, 14, 70, [60, 62, 66]);
+  c.rect(300, 230, 200, 100, [206, 222, 232]);
+  // Lit exit sign above the door: green panel, running figure and arrow.
+  c.rect(300, 60, 200, 100, [0, 150, 70]);
+  c.rect(310, 70, 180, 80, [0, 170, 82]);
+  c.circle(360, 86, 9, [255, 255, 255]);
+  c.line(360, 96, 352, 122, 8, [255, 255, 255]);
+  c.line(352, 122, 368, 142, 7, [255, 255, 255]);
+  c.line(352, 122, 336, 140, 7, [255, 255, 255]);
+  c.line(356, 104, 376, 114, 6, [255, 255, 255]);
+  c.line(356, 104, 338, 110, 6, [255, 255, 255]);
+  c.rect(398, 104, 60, 12, [255, 255, 255]);
+  c.polygon([[458, 94], [480, 110], [458, 126]], [255, 255, 255]);
+  // Light falling on the wall below the sign.
+  for (let j = 160; j < 190; j++) c.rect(300 - (j - 160), j, 200 + 2 * (j - 160), 1, [234, 240, 226]);
+  return c;
+}
+
+function facade() {
+  const c = canvas();
+  c.gradient(0, 0, W, 470, [150, 190, 226], [206, 226, 240], 4);
+  c.rect(0, 470, W, 130, [110, 120, 96]);
+  // Brick-coloured block of flats with a flat roof edge.
+  c.gradient(80, 90, 640, 400, [176, 98, 72], [150, 82, 60], 14);
+  c.rect(70, 80, 660, 16, [70, 72, 76]);
+  for (let row = 0; row < 3; row++) {
+    for (let k = 0; k < 5; k++) {
+      const x = 120 + k * 120;
+      const y = 130 + row * 115;
+      c.rect(x, y, 80, 70, [236, 236, 232]);
+      c.rect(x + 6, y + 6, 68, 58, [120, 150, 176]);
+      c.rect(x + 38, y + 6, 4, 58, [236, 236, 232]);
+    }
+  }
+  // Downpipe and a gutter with a dark stain where it overflows.
+  c.rect(706, 96, 12, 380, [90, 92, 96]);
+  c.rect(80, 96, 640, 8, [100, 102, 106]);
+  c.gradient(564, 104, 32, 130, [98, 60, 48], [150, 82, 60], 6);
+  return c;
+}
+
 const images = {
   wallCrack: wallCrack(),
   extinguisher: extinguisher(),
   roofDrain: roofDrain(),
   electricalPanel: electricalPanel(),
   pressureGauge: pressureGauge(),
+  exitSign: exitSign(),
+  facade: facade(),
 };
 
 let out =
