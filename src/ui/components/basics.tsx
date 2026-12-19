@@ -293,7 +293,8 @@ export function Notice({ tone, children }: { tone: Tone; children: React.ReactNo
     <View
       accessibilityLiveRegion="polite"
       style={[styles.notice, { backgroundColor: c.bg, borderColor: c.fg }]}>
-      <Text style={[styles.noticeSymbol, { color: c.fg }]}>{TONE_SYMBOL[tone]}</Text>
+      {/* A neutral notice is plain text: its symbol would read as a one-item bulleted list. */}
+      {tone === 'neutral' ? null : <Text style={[styles.noticeSymbol, { color: c.fg }]}>{TONE_SYMBOL[tone]}</Text>}
       <Text style={[styles.body, styles.flex, { color: p.text }]}>{children}</Text>
     </View>
   );
