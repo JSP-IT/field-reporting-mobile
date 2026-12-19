@@ -91,16 +91,16 @@ Requirements: an Android phone or tablet with **Android 7.0 or later**. A camera
 
 The app is not in Google Play. The release notes say how the APK is signed:
 
-- An APK named `field-reporting-<version>.apk` is signed with the JSP-IT project key, and later versions install
-  over it.
+- An APK named `field-reporting-<version>.apk` is signed with Field Reporting's project key, and later versions
+  install over it.
 - An APK named `field-reporting-<version>-test-signed.apk` is signed with a test key made for that build only. It
   installs normally, but a later version cannot be installed over it: export your data first (Settings → Export
   all data), uninstall, then install the new version.
 
-Releases signed with the project key carry the JSP-IT project certificate, whose SHA-256 fingerprint is:
+Releases signed with the project key carry Field Reporting's project certificate, whose SHA-256 fingerprint is:
 
 ```
-801d5dc191197e5f5d0902e26486e22c05ce72f097d1776a2e4f65753704b1f5
+5e0760733f15cb61ac0d3907d56dfda5580f7ca73b67ab162c96064c6b9c4c55
 ```
 
 Check an APK with `apksigner verify --print-certs field-reporting-<version>.apk`. Each release's notes give the
@@ -235,9 +235,9 @@ For development, `npm start` runs the Metro bundler on port 3314 and `npm run an
 To sign an Android release build, set `FIELD_REPORTING_KEYSTORE` (path to the keystore),
 `FIELD_REPORTING_KEYSTORE_PASSWORD`, `FIELD_REPORTING_KEY_ALIAS` and `FIELD_REPORTING_KEY_PASSWORD`. Without them the
 release build is signed with the Android SDK's debug key, for testing only. The release workflow takes the key from
-the repository secrets `STOCK_COUNTER_KEYSTORE_BASE64`, `STOCK_COUNTER_KEYSTORE_PASSWORD`, `STOCK_COUNTER_KEY_ALIAS`
-and `STOCK_COUNTER_KEY_PASSWORD` (the JSP-IT project key that Stock Counter also uses), or signs with a throwaway test
-key when there are none.
+the repository secrets `FIELD_REPORTING_KEYSTORE_BASE64`, `FIELD_REPORTING_KEYSTORE_PASSWORD`,
+`FIELD_REPORTING_KEY_ALIAS` and `FIELD_REPORTING_KEY_PASSWORD` (Field Reporting's own project key), or signs with a
+throwaway test key when there are none.
 
 The screenshots in this README and their Finnish versions are taken from a release build on an Android emulator
 with `node scripts/screenshots.mjs` (see the script for the steps).

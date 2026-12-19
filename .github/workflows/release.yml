@@ -46,15 +46,15 @@ jobs:
           npm run typecheck
           npm test -- --ci
           npm run licenses
-      # The signing key is kept in the same repository secrets as Stock Counter's: STOCK_COUNTER_KEYSTORE_BASE64 and
-      # its passwords and alias. With them the APK is signed with the project key, so later versions install as
+      # Field Reporting's own signing key is kept in the repository secrets FIELD_REPORTING_KEYSTORE_BASE64 and its
+      # passwords and alias. With them the APK is signed with the project key, so later versions install as
       # updates. Without them a throwaway key made for this run signs a test APK.
       - name: Signing key
         env:
-          KEYSTORE_BASE64: ${{ secrets.STOCK_COUNTER_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.STOCK_COUNTER_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.STOCK_COUNTER_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.STOCK_COUNTER_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.FIELD_REPORTING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FIELD_REPORTING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.FIELD_REPORTING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.FIELD_REPORTING_KEY_PASSWORD }}
         run: |
           keystore="$RUNNER_TEMP/release.jks"
           if [ -n "$KEYSTORE_BASE64" ]; then
