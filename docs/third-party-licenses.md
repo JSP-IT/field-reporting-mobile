@@ -21,7 +21,7 @@ The app shows this list under **Settings → Open-source licences**.
 | [metro-runtime](https://github.com/react/metro) | 0.88.2 | MIT |
 | [nullthrows](https://github.com/zertosh/nullthrows) | 1.1.1 | MIT |
 | [promise](https://github.com/then/promise) | 8.3.0 | MIT |
-| [react](https://github.com/react/react) | 19.3.0 | MIT |
+| [react](https://github.com/react/react) | 19.3.1 | MIT |
 | [react-native](https://github.com/react/react-native) | 0.89.1 | MIT |
 | [react-native-file-access](https://github.com/alpha0010/react-native-file-access) | 4.0.4 | MIT |
 | react-native-get-random-values | 2.1.0 | MIT |
