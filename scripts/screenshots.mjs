@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { adb, back, demoMode, find, key, launch, PACKAGE, screenshot, scrollToTop, tap } from './adb-driver.mjs';
+import { adb, back, demoMode, find, key, launch, PACKAGE, screenshot, scrollBy, scrollToTop, tap } from './adb-driver.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -73,6 +73,7 @@ async function run(lang) {
   await back();
 
   await tap(startsWith(demo.completed), { scroll: true, wait: 1500 });
+  await scrollBy(1000); // to the answers and the photo
   await shoot(dir, '03-report.png');
   await back();
   await scrollToTop();
@@ -96,6 +97,7 @@ async function run(lang) {
   await shoot(dir, '07-reports-dark.png');
 
   await tap(startsWith(demo.completed), { scroll: true, wait: 1500 });
+  await scrollBy(1000);
   await shoot(dir, '08-report-dark.png');
   await back();
 }

@@ -143,6 +143,12 @@ export function swipeUp(from = 1700, to = 700) {
   shell('input', 'swipe', '540', String(from), '540', String(to), '300');
 }
 
+/** Scrolls the content up by about `px` pixels, slowly enough not to fling. */
+export async function scrollBy(px) {
+  shell('input', 'swipe', '540', String(700 + px), '540', '700', '1500');
+  await sleep(800);
+}
+
 export function swipeDown() {
   shell('input', 'swipe', '540', '700', '540', '1900', '300');
 }
