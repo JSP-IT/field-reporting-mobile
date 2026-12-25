@@ -39,7 +39,7 @@ describe('offline', () => {
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
     ]) {
-      expect(manifest).toMatch(new RegExp(`android:name="${removed.replace(/\./g, '\\.')}"\\s+tools:node="remove"`));
+      expect(manifest).toMatch(new RegExp(`android:name="${removed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\s+tools:node="remove"`));
     }
     expect(manifest).toMatch(/android:allowBackup="false"/);
   });

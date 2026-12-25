@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format is b
 - Build tooling: the Ruby gems that install CocoaPods for the iOS build now need Active Support 7.2.3.1 or later and
   concurrent-ruby 1.3.7 or later, and a committed `Gemfile.lock` pins the exact versions for CI and Dependabot. The
   gems are not part of the app.
+- Build tooling: the test and lint tools use fixed versions of glob and minimatch. They are not part of the app.
 
 ## [0.1.0] - 2026-12-18
 
