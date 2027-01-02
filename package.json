@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@bam.tech/react-native-image-resizer": "3.0.11",
-    "@op-engineering/op-sqlite": "19.0.8",
+    "@op-engineering/op-sqlite": "19.1.1",
     "field-reporting-location": "file:modules/field-location",
     "react": "19.3.1",
     "react-native": "0.89.1",
@@ -42,7 +42,7 @@
     "@types/node": "26.6.12",
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",
-    "ajv": "8.20.0",
+    "ajv": "8.21.0",
     "eslint": "^8.19.0",
     "fflate": "0.8.4",
     "jest": "^30.5.2",
