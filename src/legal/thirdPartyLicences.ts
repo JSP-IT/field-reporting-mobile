@@ -14,7 +14,7 @@ export const NPM_PACKAGES: { name: string; version: string; license: string; url
   },
   {
     name: '@op-engineering/op-sqlite',
-    version: '19.0.8',
+    version: '19.1.1',
     license: 'MIT',
     url: 'https://github.com/OP-Engineering/op-sqlite'
   },

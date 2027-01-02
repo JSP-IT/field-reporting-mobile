@@ -9,7 +9,7 @@ The app shows this list under **Settings → Open-source licences**.
 | --- | --- | --- |
 | [@babel/runtime](https://github.com/babel/babel) | 7.29.20 | MIT |
 | [@bam.tech/react-native-image-resizer](https://github.com/bamlab/react-native-image-resizer) | 3.0.11 | MIT |
-| [@op-engineering/op-sqlite](https://github.com/OP-Engineering/op-sqlite) | 19.0.8 | MIT |
+| [@op-engineering/op-sqlite](https://github.com/OP-Engineering/op-sqlite) | 19.1.1 | MIT |
 | [@react-native/asset-utils](https://github.com/react/react-native) | 0.89.1 | MIT |
 | [@react-native/js-polyfills](https://github.com/react/react-native) | 0.89.1 | MIT |
 | [@react-native/normalize-colors](https://github.com/react/react-native) | 0.89.1 | MIT |
